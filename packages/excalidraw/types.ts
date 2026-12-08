@@ -64,6 +64,8 @@ import type {
 } from "@excalidraw/element/types";
 
 import type {
+  ElementClip,
+  ElementClips,
   ElementRenderOverride,
   ElementRenderOverrides,
   ElementRenderOffsets,
@@ -95,6 +97,8 @@ import type React from "react";
 import type { JSX } from "react";
 
 export type {
+  ElementClip,
+  ElementClips,
   ElementRenderOverride,
   ElementRenderOverrides,
   ElementRenderOffsets,
@@ -1523,6 +1527,16 @@ export interface ExcalidrawImperativeAPI {
   setElementRenderOverrides: InstanceType<
     typeof App
   >["setElementRenderOverrides"];
+  /**
+   * Replaces every element's clip area. Each element (with its bound text) is
+   * drawn only inside its area, and a point outside it doesn't hit the element.
+   * Areas are in scene coordinates and copied; null clears them. Unlike render
+   * overrides these are part of what the host's document shows, so they don't
+   * expire, but the host owns them: set them again when the scene changes.
+   * Non-finite numbers or a negative size reject the snapshot. Reset/unmount
+   * clears it. Exports don't apply them.
+   */
+  setElementClips: InstanceType<typeof App>["setElementClips"];
   registerAction: (action: Action) => void;
   refresh: InstanceType<typeof App>["refresh"];
   setToast: InstanceType<typeof App>["setToast"];

@@ -36,6 +36,7 @@ import type { RenderEnvironment } from "@excalidraw/element/renderEnvironment";
 import type { ElementRenderState } from "@excalidraw/element";
 
 import type {
+  ElementClip,
   ElementsMap,
   ExcalidrawElement,
   ExcalidrawFrameLikeElement,
@@ -47,6 +48,8 @@ import {
   getElementLinkImg,
   getLinkHandleFromCoords,
 } from "../components/hyperlink/helpers";
+
+import { getElementClip } from "../elementClips";
 
 import {
   bootstrapCanvas,
@@ -185,6 +188,22 @@ const strokeGrid = (
     context.stroke();
   }
   context.restore();
+};
+
+export const clipToArea = (
+  clip: ElementClip,
+  context: CanvasRenderingContext2D,
+  appState: StaticCanvasAppState,
+) => {
+  context.beginPath();
+  const x = clip.x + appState.scrollX;
+  const y = clip.y + appState.scrollY;
+  if (clip.radius && context.roundRect) {
+    context.roundRect(x, y, clip.width, clip.height, clip.radius);
+  } else {
+    context.rect(x, y, clip.width, clip.height);
+  }
+  context.clip();
 };
 
 export const frameClip = (
@@ -484,6 +503,10 @@ const _renderStaticScene = ({
         const renderState = getRenderState(element);
         withSavedContext(context, () => {
           clipElementToFrame(element, renderState);
+          const clip = getElementClip(element, renderConfig.elementClips);
+          if (clip) {
+            clipToArea(clip, context, appState);
+          }
           renderElement(
             element,
             elementsMap,
@@ -532,6 +555,10 @@ const _renderStaticScene = ({
         const renderState = getRenderState(element);
         withSavedContext(context, () => {
           clipElementToFrame(element, renderState);
+          const clip = getElementClip(element, renderConfig.elementClips);
+          if (clip) {
+            clipToArea(clip, context, appState);
+          }
           renderElement(
             element,
             elementsMap,

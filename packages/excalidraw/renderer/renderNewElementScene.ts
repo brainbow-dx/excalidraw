@@ -7,13 +7,15 @@ import {
   shouldApplyFrameClip,
 } from "@excalidraw/element";
 
+import { getElementClip } from "../elementClips";
+
 import {
   bootstrapCanvas,
   getNormalizedCanvasDimensions,
   snapScrollToDevicePixels,
 } from "./helpers";
 
-import { frameClip } from "./staticScene";
+import { clipToArea, frameClip } from "./staticScene";
 
 import type { NewElementSceneRenderConfig } from "../scene/types";
 
@@ -71,6 +73,11 @@ const _renderNewElementScene = ({
         ) {
           frameClip(frame, context, renderConfig, appState);
         }
+      }
+
+      const clip = getElementClip(newElement, renderConfig.elementClips);
+      if (clip) {
+        clipToArea(clip, context, appState);
       }
 
       const renderTargetElement = newElement;

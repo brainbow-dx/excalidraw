@@ -328,6 +328,11 @@ import {
   copyElementRenderOverrides,
   getElementRenderOffsets,
 } from "../renderOverrides";
+import {
+  copyElementClips,
+  getElementClip,
+  isPointInElementClip,
+} from "../elementClips";
 import { defaultLang, getLanguage, languages, setLanguage, t } from "../i18n";
 
 import {
@@ -470,6 +475,7 @@ import type {
   AppClassProperties,
   AppProps,
   AppState,
+  ElementClips,
   ElementRenderOffsets,
   ElementRenderOverrides,
   BinaryFileData,
@@ -728,9 +734,11 @@ class App extends React.Component<AppProps, AppState> {
   /** offsets of `elementRenderOverrides`; keeps its identity while they don't change */
   private elementRenderOffsets: ElementRenderOffsets = new Map();
   private renderOverridesUpdatePending = false;
+  private elementClips: ElementClips = new Map();
 
   private getRenderOverrideConfig = () => ({
     elementRenderOverrides: this.elementRenderOverrides,
+    elementClips: this.elementClips,
   });
 
   private getElementRenderState = (
@@ -762,6 +770,7 @@ class App extends React.Component<AppProps, AppState> {
       setViewport: this.viewport.setViewport,
       getViewportOffsets: this.viewport.getOffsets,
       setElementRenderOverrides: this.setElementRenderOverrides,
+      setElementClips: this.setElementClips,
       getSceneElements: this.getSceneElements,
       getAppState: () => this.state,
       getFiles: () => this.files,
@@ -3533,6 +3542,7 @@ class App extends React.Component<AppProps, AppState> {
     (opts?: { resetLoadingState: boolean }) => {
       this.elementRenderOverrides = new Map();
       this.elementRenderOffsets = new Map();
+      this.elementClips = new Map();
       this.scene.replaceAllElements([]);
       this.setState((state) => ({
         ...getDefaultAppState(this.ownerWindow),
@@ -3907,6 +3917,7 @@ class App extends React.Component<AppProps, AppState> {
     this.props.onExcalidrawAPI?.(null);
     this.elementRenderOverrides = new Map();
     this.elementRenderOffsets = new Map();
+    this.elementClips = new Map();
 
     (this.ownerWindow as any).launchQueue?.setConsumer(() => {});
 
@@ -4993,6 +5004,22 @@ class App extends React.Component<AppProps, AppState> {
     this.forceUpdate();
   };
 
+  /**
+   * see {@link ExcalidrawImperativeAPI.setElementClips} for details
+   */
+  public setElementClips = (clips: ElementClips | null) => {
+    if (this.unmounted) {
+      return;
+    }
+    const nextClips = copyElementClips(clips);
+    if (!nextClips.size && !this.elementClips.size) {
+      return;
+    }
+    this.elementClips = nextClips;
+    this.renderOverridesUpdatePending = true;
+    this.forceUpdate();
+  };
+
   public applyDeltas = (
     deltas: StoreDelta[],
     options?: ApplyToOptions,
@@ -6034,6 +6061,10 @@ class App extends React.Component<AppProps, AppState> {
     )
       .filter((el) => this.hitElement(x, y, el))
       .filter((element) => !this.isClippedByFrameAt(x, y, element))
+      .filter((element) => {
+        const clip = getElementClip(element, this.elementClips);
+        return !clip || isPointInElementClip(x, y, clip);
+      })
       .filter((el) => {
         // The parameter elements comes ordered from lower z-index to higher.
         // We want to preserve that order on the returned array.

@@ -534,6 +534,8 @@ export type {
 
 export type {
   ViewportStatusFrame,
+  ElementClip,
+  ElementClips,
   ElementRenderOverride,
   ElementRenderOverrides,
 } from "./types";

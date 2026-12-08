@@ -782,6 +782,19 @@ export type ElementRenderOffsets = ReadonlyMap<
   NonNullable<ElementRenderOverride["offset"]>
 >;
 
+/** An area in scene coordinates that an element is drawn and hit-tested within. */
+export type ElementClip = Readonly<{
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Corner radius in scene units. Omitted: square corners. */
+  radius?: number;
+}>;
+
+/** see {@link ExcalidrawImperativeAPI.setElementClips} for details */
+export type ElementClips = ReadonlyMap<ExcalidrawElement["id"], ElementClip>;
+
 export type ElementsPendingErasure = Set<ExcalidrawElement["id"]>;
 
 export type RenderableElementsMap = NonDeletedElementsMap &
@@ -819,6 +832,7 @@ export type StaticCanvasRenderConfig = {
   pendingFlowchartNodes: PendingExcalidrawElements | null;
   theme: ElementsState["theme"];
   elementRenderOverrides?: ElementRenderOverrides;
+  elementClips?: ElementClips;
   /**
    * editor only: text in a family this returns true for is left undrawn,
    * rather than drawn in the fallback font - see `AppFonts.isFontBlocked`
